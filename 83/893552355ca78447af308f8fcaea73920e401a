@@ -1,0 +1,19 @@
+components/command-palette.tsx
+  s_84158372f97432::t_9ec4f0b0546f67 125
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "83893552355ca78447af308f8fcaea73920e401a",
+  "prompts": {},
+  "sessions": {
+    "s_84158372f97432": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e84ae65-54b6-4edc-bb0f-a16d92e53716",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tejas-3105 <155028169+Tejas-3105@users.noreply.github.com>"
+    }
+  }
+}
