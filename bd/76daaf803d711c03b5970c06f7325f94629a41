@@ -1,0 +1,23 @@
+app/page.tsx
+  s_84158372f97432::t_7003638a3ef900 15
+components/ink-mountains.tsx
+  s_84158372f97432::t_636217ebc76626 239-262,854-916,918-921,966-978,992,1027-1063,1158-1175,1252-1259,1289-1291,1302,1323,1326-1339
+  s_84158372f97432::t_7b592c2efca3be 50,141-142,156-162,168-175,181-186,198-201,449,559-570
+  s_84158372f97432::t_1ac67fba6b3604 571,1340
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bd76daaf803d711c03b5970c06f7325f94629a41",
+  "prompts": {},
+  "sessions": {
+    "s_84158372f97432": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e84ae65-54b6-4edc-bb0f-a16d92e53716",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tejas-3105 <155028169+Tejas-3105@users.noreply.github.com>"
+    }
+  }
+}
