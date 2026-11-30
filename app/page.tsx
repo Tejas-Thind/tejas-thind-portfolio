@@ -12,7 +12,7 @@ export default function Home() {
             once its canvas is built (SceneBackdrop, in the layout); 51.1dvh is the server-rendered fallback.
             If the content is taller than that, the header just grows downward
             instead of sliding under the nav. */}
-        <header className="flex min-h-[calc(var(--sun-top,51.1dvh)-1.5rem)] items-end pt-16">
+        <header className="[text-shadow:0_0_16px_rgba(10,22,44,0.55),0_1px_2px_rgba(10,22,44,0.35)] flex min-h-[calc(var(--sun-top,51.1dvh)-1.5rem)] items-end pt-16">
           <div className="w-full">
             <div
               className="space-y-2.5 animate-init animate-blur-in"

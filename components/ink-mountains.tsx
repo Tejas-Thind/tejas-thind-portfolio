@@ -47,7 +47,7 @@ const PARALLAX_EASE_MS = 260;
 // soft glow where the sun is, so the canvas crossfades into something close.
 const PLACEHOLDER_SKY = [
   "radial-gradient(ellipse 60% 22% at 50% 54%, rgba(255,214,150,0.85) 0%, rgba(246,150,90,0.35) 45%, rgba(246,150,90,0) 100%)",
-  "linear-gradient(to bottom, #10143a 0%, #282868 15%, #5a428e 30%, #a0588c 42%, #d4687a 49.8%, #ee826c 55.8%, #f29868 60%, #f29868 100%)",
+  "linear-gradient(to bottom, #1e3e64 0%, #3c688e 15%, #54789c 30%, #c4b0a4 42%, #eca27e 49.8%, #f6b07c 55.8%, #fac484 60%, #fac484 100%)",
 ].join(", ");
 
 const mulberry = (seed: number) => {
@@ -138,8 +138,8 @@ const mix = (a: RGB, b: RGB, k: number): RGB => [
 const rgba = (c: RGB, a: number) => `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${a})`;
 
 // Sunset palette shared by the sky and the ridges so they stay in agreement.
-const GLOW: RGB = [226, 128, 84]; // low-sun rose-gold
-const HOT: RGB = [255, 206, 140]; // the sun's own light
+const GLOW: RGB = [238, 156, 96]; // low-sun amber
+const HOT: RGB = [255, 218, 156]; // the sun's own light
 
 // Piecewise colour ramp, eased between stops so there are no visible kinks.
 const ramp = (stops: [number, RGB][], t: number): RGB => {
@@ -153,37 +153,37 @@ const ramp = (stops: [number, RGB][], t: number): RGB => {
 // Ambient twilight by height above the horizon (0 = horizon, 1 = zenith):
 // salmon Belt of Venus, rose, magenta-violet, violet-blue, deep indigo.
 const SKY_AMBIENT: [number, RGB][] = [
-  [0, [242, 152, 104]],
-  [0.07, [238, 130, 108]],
-  [0.17, [212, 104, 122]],
-  [0.3, [160, 88, 140]],
-  [0.5, [90, 66, 142]],
-  [0.75, [40, 40, 104]],
-  [1, [16, 20, 58]],
+  [0, [250, 196, 132]],
+  [0.07, [246, 176, 124]],
+  [0.17, [236, 162, 126]],
+  [0.3, [196, 176, 164]],
+  [0.5, [96, 134, 162]],
+  [0.75, [60, 104, 142]],
+  [1, [30, 62, 100]],
 ];
 
 // The sun's aureole by (squashed) distance from the sun: the path-length
 // reddening sequence, white-gold core out to red, crimson and violet.
 const SKY_AUREOLE: [number, RGB][] = [
-  [0, [255, 246, 220]],
-  [0.025, [255, 228, 164]],
-  [0.07, [255, 198, 104]],
-  [0.14, [255, 154, 72]],
-  [0.26, [240, 104, 58]],
-  [0.42, [200, 64, 74]],
-  [0.62, [140, 50, 100]],
-  [1, [84, 44, 104]],
+  [0, [255, 248, 224]],
+  [0.025, [255, 232, 170]],
+  [0.07, [255, 210, 124]],
+  [0.14, [255, 180, 98]],
+  [0.26, [250, 152, 94]],
+  [0.42, [226, 130, 102]],
+  [0.62, [170, 128, 130]],
+  [1, [96, 110, 140]],
 ];
 
 // Cloud tint by height: lit orange low and close to the sun, pink-coral, then
 // lilac and cool lavender high up where the light is weakest.
 const CLOUD_TINT: [number, RGB][] = [
-  [0, [255, 184, 100]],
-  [0.12, [255, 168, 108]],
-  [0.3, [255, 146, 152]],
-  [0.5, [252, 152, 196]],
-  [0.75, [232, 162, 226]],
-  [1, [190, 164, 240]],
+  [0, [255, 198, 124]],
+  [0.12, [255, 186, 130]],
+  [0.3, [255, 178, 152]],
+  [0.5, [248, 178, 178]],
+  [0.75, [228, 178, 202]],
+  [1, [198, 182, 216]],
 ];
 
 // Ridge body colour by depth (0 = nearest, 1 = farthest): a backlit
@@ -195,10 +195,10 @@ const CLOUD_TINT: [number, RGB][] = [
 const FOREST: RGB = [8, 26, 20];
 const RIDGE_TONE: [number, RGB][] = [
   [0, [14, 44, 32]],
-  [0.25, [28, 72, 44]],
-  [0.5, [56, 98, 64]],
-  [0.75, [92, 124, 112]],
-  [1, [148, 140, 176]],
+  [0.25, [30, 76, 48]],
+  [0.5, [64, 104, 72]],
+  [0.75, [108, 138, 118]],
+  [1, [172, 166, 150]],
 ];
 
 export function InkMountains({ seed = 7, className, active = true }: Props) {
@@ -235,6 +235,21 @@ export function InkMountains({ seed = 7, className, active = true }: Props) {
       { noise: makeTileNoise(seed * 307 + 3, 7, 32), px: 7, ys: 11, thresh: 0.48, maxA: 0.8, yTop: 0.5, yBot: 1.0, speed: 0.000012 },
     ];
     const cloudState = cloudDefs.map(() => ({ ox: 0 }));
+
+    // Valley fog: one drifting band between each pair of ranges. A seamless fBm
+    // tile is baked once per band and then only blitted, so it costs a couple of
+    // drawImage calls per frame. Bands alternate drift direction and move at
+    // slightly different speeds, which is what makes the valleys feel alive.
+    const fogDefs = Array.from({ length: LAYERS - 1 }, (_, i) => ({
+      noise: makeTileNoise(seed * 149 + i * 97 + 13, 6 + i, 8),
+      px: 6 + i,
+      speed: (0.000006 + i * 0.0000012) * (i % 2 ? -1 : 1),
+    }));
+    const fogState = fogDefs.map(() => ({ ox: 0 }));
+    let fogSprites: HTMLCanvasElement[] = [];
+    let fogH = 0;
+    let shaftSprite: HTMLCanvasElement | null = null;
+    let sunC = { x: 0, y: 0, r: 0 };
 
     type Flock = { t: number; y: number; dir: number; n: number; speed: number; seed: number };
     let flocks: Flock[] = [];
@@ -422,7 +437,7 @@ export function InkMountains({ seed = 7, className, active = true }: Props) {
       };
 
       // Mist colour: warm gold-rose for the far range, dusky mauve up close.
-      const hz = mix([70, 104, 90], [196, 150, 164], Math.pow(hazeTip, 1.1)).map(Math.round);
+      const hz = mix([84, 120, 100], [226, 190, 150], Math.pow(hazeTip, 1.1)).map(Math.round);
       // Backlit, so near ranges get almost no fill light; far ones get more.
       const lightA = 0.26 * (0.3 + hazeTip * 0.7);
 
@@ -531,6 +546,19 @@ export function InkMountains({ seed = 7, className, active = true }: Props) {
             if (Math.abs(pts[k + 4][1] - pts[k - 4][1]) > 12) continue;
             const h = (2.5 + tr() * 3.5) * (0.7 + m.t * 1.2) * (0.6 + grove(x) * 0.6);
             pine(x, y + 1.5, h, h * 0.36);
+          }
+          // a few lone pines standing on the high ground of the mid ranges,
+          // the way single trees break the skyline of a real ridge
+          if (m.t > 0.2) {
+            const lone = Math.floor(W / 220);
+            for (let q = 0; q < lone; q++) {
+              const k = 6 + Math.floor(tr() * (pts.length - 12));
+              const [x, y] = pts[k];
+              if (y > minY + (yFloor - minY) * 0.5) continue;
+              if (Math.abs(pts[k + 5][1] - pts[k - 5][1]) > 14) continue;
+              const h = (7 + tr() * 8) * (0.6 + m.t * 0.9);
+              pine(x, y + 1, h, h * 0.26);
+            }
           }
         } else {
           type Tree = { x: number; y: number; h: number };
@@ -814,7 +842,74 @@ export function InkMountains({ seed = 7, className, active = true }: Props) {
       return c;
     };
 
+    const buildFog = (i: number) => {
+      const def = fogDefs[i];
+      const cw = 512;
+      const ch = 72;
+      const c = document.createElement("canvas");
+      c.width = cw;
+      c.height = ch;
+      const g = c.getContext("2d")!;
+      const img = g.createImageData(cw, ch);
+      const d = img.data;
+      const depth = i / (LAYERS - 2 || 1); // 0 far .. 1 near
+      // warm gold-peach far away, cooler sage up close
+      const col = mix([255, 220, 172], [200, 218, 204], depth);
+      const maxA = 0.62 - depth * 0.2;
+      for (let py = 0; py < ch; py++) {
+        const yy = py / ch;
+        const win = smoothstep(0, 0.4, yy) * (1 - smoothstep(0.55, 1, yy));
+        for (let px = 0; px < cw; px++) {
+          const raw = def.noise((px / cw) * def.px, yy * 2 + 0.5, 4);
+          const dn = clamp01((raw - 0.38) / 0.5) * win;
+          const o = (py * cw + px) * 4;
+          d[o] = col[0];
+          d[o + 1] = col[1];
+          d[o + 2] = col[2];
+          d[o + 3] = dn * maxA * 255;
+        }
+      }
+      g.putImageData(img, 0, 0);
+      return c;
+    };
+
+    // Light shafts: soft wedges fanning from the sun across sky and ridges,
+    // baked once. The frame loop adds them on top with a slow shimmer and sway.
+    const buildShafts = () => {
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, W * dpr);
+      c.height = Math.max(1, H * dpr);
+      const g = c.getContext("2d")!;
+      g.scale(dpr, dpr);
+      const sun = sunC;
+      g.filter = "blur(10px)";
+      const rr = mulberry(seed * 71 + 19);
+      const RAYS = 9;
+      for (let k = 0; k < RAYS; k++) {
+        const ang = -Math.PI * (0.04 + (0.92 * (k + rr() * 0.6)) / RAYS);
+        const half = 0.018 + rr() * 0.04;
+        const len = Math.max(W, H) * (0.7 + rr() * 0.5);
+        const a = 0.035 + rr() * 0.05;
+        const rg = g.createLinearGradient(sun.x, sun.y, sun.x + Math.cos(ang) * len, sun.y + Math.sin(ang) * len);
+        rg.addColorStop(0, rgba(HOT, a));
+        rg.addColorStop(0.6, rgba(HOT, a * 0.45));
+        rg.addColorStop(1, rgba(HOT, 0));
+        g.fillStyle = rg;
+        g.beginPath();
+        g.moveTo(sun.x, sun.y);
+        g.lineTo(sun.x + Math.cos(ang - half) * len, sun.y + Math.sin(ang - half) * len);
+        g.lineTo(sun.x + Math.cos(ang + half) * len, sun.y + Math.sin(ang + half) * len);
+        g.closePath();
+        g.fill();
+      }
+      return c;
+    };
+
     const build = () => {
+      sunC = sunPos();
+      fogH = H * 0.2;
+      fogSprites = fogDefs.map((_, i) => buildFog(i));
+      shaftSprite = buildShafts();
       layerCanvases = Array.from({ length: LAYERS }, (_, i) => {
         const lc = document.createElement("canvas");
         lc.width = Math.max(1, W * dpr);
@@ -859,7 +954,6 @@ export function InkMountains({ seed = 7, className, active = true }: Props) {
       document.documentElement.style.setProperty("--sun-top", `${sun.y - sun.r}px`);
     };
     resize();
-
     // A rebuild regenerates every ridge, the sky and the cloud sprites, so it
     // is debounced, and skipped when only the height changed slightly (mobile
     // browser toolbars showing and hiding) since the scene would barely move.
@@ -1000,6 +1094,24 @@ export function InkMountains({ seed = 7, className, active = true }: Props) {
       document.addEventListener("mouseout", onPointerLeave);
     }
 
+    const drawFog = (i: number, dt: number, scrollP: number, alpha: number) => {
+      const sp = fogSprites[i];
+      if (!sp || alpha <= 0) return;
+      const m1 = ridgeMeta(i + 1);
+      const shift = scrollP * (30 + m1.t * 150);
+      const my = H * (PARALLAX_Y_FAR + (PARALLAX_Y_NEAR - PARALLAX_Y_FAR) * m1.t);
+      const mx = W * (PARALLAX_X_FAR + (PARALLAX_X_NEAR - PARALLAX_X_FAR) * m1.t);
+      const y0 = m1.baseY - m1.amp * 0.35 - fogH * 0.5 + shift - py * my;
+      const st = fogState[i];
+      if (!reduced) st.ox += fogDefs[i].speed * W * dt;
+      let ox = (st.ox - px * mx * 1.4) % W;
+      if (ox > 0) ox -= W;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(sp, ox, y0, W, fogH);
+      ctx.drawImage(sp, ox + W, y0, W, fogH);
+      ctx.globalAlpha = 1;
+    };
+
     const frame = (now: number) => {
       const dt = last ? Math.min(50, now - last) : 16;
       last = now;
@@ -1105,6 +1217,9 @@ export function InkMountains({ seed = 7, className, active = true }: Props) {
           ? 1
           : easeOut(clamp01((elapsed - MOUNTAIN_DELAY - i * LAYER_STAGGER) / (PAINT_MS - (LAYERS - 1) * LAYER_STAGGER)));
         if (paint <= 0) continue;
+        const fogAfter = () => {
+          if (i < LAYERS - 1) drawFog(i, dt, scrollP, paint);
+        };
         const shift = scrollP * (30 + m.t * 150);
         // stretched by its own parallax margin so the shift never exposes an edge
         const mx = W * (PARALLAX_X_FAR + (PARALLAX_X_NEAR - PARALLAX_X_FAR) * m.t);
@@ -1115,6 +1230,7 @@ export function InkMountains({ seed = 7, className, active = true }: Props) {
         const lh = H + 2 * my;
         if (paint >= 1 || !sctx || !scratch) {
           ctx.drawImage(layerCanvases[i], lx, ly, lw, lh);
+          fogAfter();
           continue;
         }
         // soft-edged left -> right reveal (feathered, not a hard wipe)
@@ -1135,6 +1251,20 @@ export function InkMountains({ seed = 7, className, active = true }: Props) {
         sctx.fillRect(0, 0, W, H);
         sctx.globalCompositeOperation = "source-over";
         ctx.drawImage(scratch, 0, 0, W, H);
+        fogAfter();
+      }
+
+      // Light shafts over everything, with a slow sway and shimmer.
+      if (shaftSprite) {
+        const fadeIn = reduced ? 1 : smoothstep(MOUNTAIN_DELAY, PAINT_MS + 800, elapsed);
+        const shimmer = reduced ? 1 : 0.75 + 0.25 * Math.sin(elapsed * 0.0006);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = fadeIn * shimmer;
+        ctx.translate(sunC.x, sunC.y);
+        if (!reduced) ctx.rotate(Math.sin(elapsed * 0.00022) * 0.014 + px * 0.008);
+        ctx.drawImage(shaftSprite, -sunC.x, -sunC.y, W, H);
+        ctx.restore();
       }
 
       raf = requestAnimationFrame(frame);
