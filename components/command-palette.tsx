@@ -122,7 +122,7 @@ export function CommandPalette() {
   // Global keyboard shortcut + open-palette event
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+      if ((e.metaKey || e.ctrlKey) && (e.key.toLowerCase() === "k" || e.code === "KeyK")) {
         e.preventDefault();
         setOpen((prev) => !prev);
         if (!open) setQuery("");
