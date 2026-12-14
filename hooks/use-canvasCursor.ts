@@ -80,6 +80,10 @@ const useCanvasCursor = () => {
     },
   };
 
+  // Listeners added on the first move, kept so the cleanup can remove them.
+  let innerMove = null;
+  let innerTouch = null;
+
   function onMousemove(e) {
     function o() {
       lines = [];
@@ -101,6 +105,8 @@ const useCanvasCursor = () => {
       document.addEventListener("mousemove", c),
       document.addEventListener("touchmove", c),
       document.addEventListener("touchstart", l),
+      (innerMove = c),
+      (innerTouch = l),
       c(e),
       o(),
       render();
@@ -186,6 +192,11 @@ const useCanvasCursor = () => {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       return;
     }
+    // A trail that follows every mouse move is exactly the kind of motion a
+    // reduced-motion setting asks sites to drop.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
 
     renderCanvas();
 
@@ -193,6 +204,11 @@ const useCanvasCursor = () => {
       ctx.running = false;
       document.removeEventListener("mousemove", onMousemove);
       document.removeEventListener("touchstart", onMousemove);
+      if (innerMove) {
+        document.removeEventListener("mousemove", innerMove);
+        document.removeEventListener("touchmove", innerMove);
+      }
+      if (innerTouch) document.removeEventListener("touchstart", innerTouch);
       document.body.removeEventListener("orientationchange", resizeCanvas);
       window.removeEventListener("resize", resizeCanvas);
       window.removeEventListener("focus", handleFocus);

@@ -111,7 +111,7 @@ export default async function Post({ params }: { params: Promise<Params> }) {
         }}
       />
       <ReadingProgress />
-      <main className="max-w-4xl mx-auto px-6 sm:px-8 lg:px-16">
+      <main className="max-w-[62rem] mx-auto px-6 sm:px-8 lg:px-16">
         <article className="max-w-[36rem] pb-20 pt-20 sm:pt-24">
           <PageLink
             href="/writing"

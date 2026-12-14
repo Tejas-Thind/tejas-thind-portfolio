@@ -75,7 +75,7 @@ const experiences: Job[] = [
     url: "https://rootly.com/",
   },
   {
-    company: "General Dynamic Land Systems - Canada",
+    company: "General Dynamics Land Systems - Canada",
     role: "Software Developer Intern",
     location: "London, ON",
     date: "Winter 2025",
@@ -89,7 +89,7 @@ const experiences: Job[] = [
 export default function Experience() {
   return (
     <div className="min-h-[100dvh] text-foreground relative">
-      <main className="max-w-4xl mx-auto px-6 sm:px-8 lg:px-16">
+      <main className="max-w-[62rem] mx-auto px-6 sm:px-8 lg:px-16">
         <section className="py-20 pt-20 sm:pt-24">
           <div className="space-y-8">
             <h1
@@ -194,7 +194,7 @@ function CardWithEffect({ job }: { job: Job }) {
           <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-6">
             <div className="min-w-0">
               <div className="flex items-baseline gap-2">
-                <h3 className="truncate text-lg font-semibold tracking-[-0.015em] text-foreground">
+                <h3 className="min-w-0 text-balance text-lg font-semibold tracking-[-0.015em] text-foreground">
                   {job.company}
                 </h3>
                 {job.suffix && (

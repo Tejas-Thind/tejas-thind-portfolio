@@ -1,4 +1,13 @@
+import type { Metadata } from "next";
 import { PageLink } from "@/components/page-link";
+
+// Without this the 404 inherits the home page's canonical URL and its
+// "index, follow" robots tag, which tells search engines a missing page is
+// the home page.
+export const metadata: Metadata = {
+  robots: { index: false, follow: true },
+  alternates: { canonical: null },
+};
 
 export default function NotFound() {
   return (

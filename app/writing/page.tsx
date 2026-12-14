@@ -46,10 +46,10 @@ export default function Writing() {
           })),
         }}
       />
-      <main className="max-w-4xl mx-auto px-6 sm:px-8 lg:px-16">
+      <main className="max-w-[62rem] mx-auto px-6 sm:px-8 lg:px-16">
         <section className="pb-20 pt-20 sm:pt-24">
           <h1
-            className="animate-init animate-blur-in font-serif text-3xl font-medium leading-[1.1] tracking-tighter sm:text-4xl"
+            className="animate-init animate-blur-in font-serif text-3xl font-medium italic leading-[1.1] tracking-tighter sm:text-4xl"
             style={{ animationDelay: "100ms" }}
           >
             Writing

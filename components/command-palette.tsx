@@ -82,6 +82,9 @@ export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
+  // Label shown in place of the Copy item for a moment, so a copy has feedback.
+  const [copyStatus, setCopyStatus] = useState<string | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -100,6 +103,7 @@ export function CommandPalette() {
     setOpen(false);
     setQuery("");
     setSelected(0);
+    setCopyStatus(null);
   }, []);
 
   const execute = useCallback(
@@ -109,12 +113,20 @@ export function CommandPalette() {
         navigate(item.href);
         return;
       }
+      if (item.action === "copy" && item.value) {
+        // Stay open long enough to say whether it worked, then close.
+        navigator.clipboard
+          .writeText(item.value)
+          .then(() => setCopyStatus("Copied"))
+          .catch(() => setCopyStatus("Couldn't copy, try again"))
+          .finally(() => setTimeout(close, 900));
+        return;
+      }
       close();
       if (item.action === "open" && item.href) {
         if (item.href.startsWith("mailto:")) window.location.href = item.href;
         else window.open(item.href, "_blank", "noopener noreferrer");
-      } else if (item.action === "copy" && item.value)
-        navigator.clipboard.writeText(item.value);
+      }
     },
     [close, navigate],
   );
@@ -158,6 +170,15 @@ export function CommandPalette() {
 
   // Reset selection when query changes
   useEffect(() => setSelected(0), [query]);
+
+  // Keep the highlighted item in view when the arrow keys move it past the
+  // edge of the scrolling list.
+  useEffect(() => {
+    if (!open) return;
+    listRef.current
+      ?.querySelector<HTMLElement>(`[data-index="${selected}"]`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [open, selected]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Tab") {
@@ -225,7 +246,7 @@ export function CommandPalette() {
         </div>
 
         {/* Results */}
-        <div className="py-1.5 max-h-72 overflow-y-auto">
+        <div ref={listRef} className="py-1.5 max-h-72 overflow-y-auto">
           {filtered.length === 0 ? (
             <p className="px-4 py-8 text-sm text-muted-foreground text-center">
               No results.
@@ -243,6 +264,7 @@ export function CommandPalette() {
                     return (
                       <button
                         key={item.label}
+                        data-index={idx}
                         className={`w-full text-left px-4 py-2.5 text-sm transition-colors cursor-pointer ${
                           idx === selected
                             ? "bg-muted/60 text-foreground"
@@ -251,7 +273,11 @@ export function CommandPalette() {
                         onClick={() => execute(item)}
                         onMouseEnter={() => setSelected(idx)}
                       >
-                        {item.label}
+                        {item.action === "copy" && copyStatus ? (
+                          <span role="status">{copyStatus}</span>
+                        ) : (
+                          item.label
+                        )}
                       </button>
                     );
                   })}
