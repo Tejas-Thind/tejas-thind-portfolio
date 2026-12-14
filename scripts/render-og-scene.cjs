@@ -3,7 +3,7 @@
 // changing the scene so the card keeps matching the site:
 //
 //   npm i --no-save esbuild @napi-rs/canvas
-//   node scripts/render-og-scene.cjs
+//   node scripts/render-og-scene.cjs [shaft strength, default 0.55]
 //
 // It runs the real component code against a Node canvas with reduced motion
 // on, so it draws the finished scene with no intro, clouds or birds mid-flight.
@@ -16,6 +16,10 @@ const root = path.join(__dirname, "..");
 const src = path.join(root, "components/ink-mountains.tsx");
 const out = path.join(root, "app/og-assets/scene.jpg");
 const W = 1200, H = 630; // the share card's size
+// The light shafts shimmer between 50% and 100% on the site. A still would
+// freeze them at full strength and they read as hard stripes, so the card
+// draws them softer than that. Pass a number to try another strength.
+const SHAFT_STRENGTH = Number(process.argv[2] ?? 0.55);
 
 // Browser globals the scene touches, backed by a real Canvas 2D implementation.
 const listeners = {};
@@ -46,6 +50,11 @@ const bundle = esbuild.buildSync({
   jsx: "automatic", loader: { ".tsx": "tsx" },
   external: ["react", "react/jsx-runtime"],
 });
+const code = bundle.outputFiles[0].text.replace(
+  /const shimmer = reduced \? 1 :/,
+  `const shimmer = reduced ? ${SHAFT_STRENGTH} :`,
+);
+if (!code.includes(`reduced ? ${SHAFT_STRENGTH} :`)) throw new Error("couldn't find the shaft shimmer in ink-mountains.tsx");
 const mod = { exports: {} };
 // Just enough of React for the component to run its effect outside a renderer.
 const refs = [];
@@ -57,7 +66,7 @@ const react = {
 const jsxRuntime = { jsx: () => null, jsxs: () => null, Fragment: "fragment" };
 const shimRequire = (name) =>
   name === "react" ? react : name === "react/jsx-runtime" ? jsxRuntime : require(name);
-new Function("module", "exports", "require", bundle.outputFiles[0].text)(mod, mod.exports, shimRequire);
+new Function("module", "exports", "require", code)(mod, mod.exports, shimRequire);
 
 mod.exports.InkMountains({ seed: 7, active: true });
 const canvas = makeCanvas(W, H);
