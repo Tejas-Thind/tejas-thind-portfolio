@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { SITE_NAME } from "@/lib/site";
 
-export const alt = "Tejas Thind: Management Engineering at the University of Waterloo, joining Vercel";
+export const alt = "Tejas Thind: Management Engineering + AI at the University of Waterloo";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -12,7 +12,8 @@ const TEXT_SHADOW = "0 0 16px rgba(10,22,44,0.55), 0 1px 2px rgba(10,22,44,0.35)
 
 // Share card for the home page: a still of the landing page's mountain scene
 // (rendered from components/ink-mountains.tsx by scripts/render-og-scene.cjs)
-// with the name above the sun, in the site's own fonts.
+// with the name and program above the sun, in the site's own fonts. Nothing
+// time-bound goes on the card, so it doesn't need updating.
 export default async function Image() {
   const assets = join(process.cwd(), "app/og-assets");
   const [scene, newsreaderItalic, instrumentSans] = await Promise.all([
@@ -47,9 +48,6 @@ export default async function Image() {
           </div>
           <div style={{ fontFamily: "Instrument Sans", marginTop: 20, fontSize: 34 }}>
             Management Engineering + AI at the University of Waterloo
-          </div>
-          <div style={{ fontFamily: "Instrument Sans", marginTop: 8, fontSize: 30, opacity: 0.88 }}>
-            Joining Vercel as a software engineer intern
           </div>
         </div>
       </div>
