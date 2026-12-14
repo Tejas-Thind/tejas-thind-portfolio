@@ -246,7 +246,11 @@ export function CommandPalette() {
         </div>
 
         {/* Results */}
-        <div ref={listRef} className="py-1.5 max-h-72 overflow-y-auto">
+        {/* Scrolls by wheel, touch and arrow keys, with no visible scrollbar. */}
+        <div
+          ref={listRef}
+          className="py-1.5 max-h-72 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {filtered.length === 0 ? (
             <p className="px-4 py-8 text-sm text-muted-foreground text-center">
               No results.
