@@ -75,7 +75,7 @@ const experiences: Job[] = [
     url: "https://rootly.com/",
   },
   {
-    company: "General Dynamics Land Systems - Canada",
+    company: "General Dynamics",
     role: "Software Developer Intern",
     location: "London, ON",
     date: "Winter 2025",
