@@ -137,8 +137,11 @@ export function ContributionGraph() {
   const weeks = data?.weeks ?? Array.from({ length: 53 }, () => ({ days: [] as Day[] }));
 
   return (
-    <div className="rounded-lg border border-border/70 bg-background/35 p-1.5 sm:p-2">
-      <div className="mb-1 flex items-center justify-between text-xs text-muted-foreground sm:mb-1.5">
+    // A mostly-opaque panel so the low-level squares don't wash into the sky
+    // behind them. No backdrop-blur: the wrapper on the home page animates with
+    // a CSS filter, which stops backdrop-filter from seeing the scene anyway.
+    <div className="rounded-lg border border-border/70 bg-background/75 p-1.5 sm:p-2">
+      <div className="mb-1 flex items-center justify-between text-xs text-foreground sm:mb-1.5">
         <span>
           {data ? data.total.toLocaleString() : "..."} contributions in the past year
         </span>
@@ -146,7 +149,7 @@ export function ContributionGraph() {
           href="https://github.com/Tejas-Thind"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-muted-foreground"
+          className="text-foreground"
         >
           <span className="inline-flex items-center gap-1 whitespace-nowrap">
             @Tejas-Thind
